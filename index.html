@@ -2,993 +2,940 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Object Pronouns — интерактивный тренажёр</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор урока</title>
 <style>
+  *{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --bg:#0b1020;
-    --card:#161d33;
-    --card2:#202944;
-    --line:rgba(255,255,255,.09);
-    --text:#e8ecf8;
-    --muted:#93a0c0;
-    --accent:#6c8cff;
-    --accent2:#a78bfa;
-    --ok:#34d399;
-    --bad:#f87171;
-    --radius:18px;
+    --bg:#f5f6fc;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:rgba(15,23,42,.09);
+    --accent:#6366f1;
+    --accent2:#ec4899;
+    --ok:#10b981;
+    --r:18px;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.18);
   }
-  *{box-sizing:border-box}
+  html,body{height:100%}
   body{
-    margin:0;
-    font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
     background:var(--bg);
-    background-image:
-      radial-gradient(circle at 8% 0%, rgba(108,140,255,.20), transparent 42%),
-      radial-gradient(circle at 92% 8%, rgba(167,139,250,.18), transparent 42%),
-      radial-gradient(circle at 50% 105%, rgba(52,211,153,.10), transparent 55%);
-    background-attachment:fixed;
-    color:var(--text);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
     min-height:100vh;
-    padding:28px 16px 70px;
-    line-height:1.5;
+    position:relative;
+    overflow-x:hidden;
   }
-  .app{max-width:900px;margin:0 auto}
+  body::before,body::after{
+    content:'';position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;z-index:0;pointer-events:none;
+  }
+  body::before{width:520px;height:520px;background:radial-gradient(circle,#c7d2fe,#e9d5ff 60%,transparent 70%);top:-220px;left:-180px}
+  body::after{width:600px;height:600px;background:radial-gradient(circle,#fbcfe8,#ddd6fe 60%,transparent 70%);bottom:-280px;right:-200px}
+
+  .app{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:28px 24px 80px}
 
   /* ---------- HEADER ---------- */
-  header{text-align:center;margin-bottom:26px}
-  h1{
-    font-size:clamp(1.6rem,4vw,2.4rem);
-    margin:0 0 6px;
-    letter-spacing:-.5px;
-    background:linear-gradient(100deg,#8fb0ff,#c4a9ff 55%,#7ef0c9);
-    -webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+  .logo{
+    display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;letter-spacing:-.4px;
   }
-  .subtitle{color:var(--muted);margin:0;font-size:.95rem}
-
-  /* ---------- CHEATSHEET ---------- */
-  details.cheat{
-    background:rgba(255,255,255,.035);
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:0;
-    margin:18px 0 24px;
-    overflow:hidden;
+  .logo-mark{
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;
+    background:linear-gradient(135deg,#6366f1,#a855f7 55%,#ec4899);
+    box-shadow:0 10px 24px -8px rgba(99,102,241,.7);
+    animation:float 5s ease-in-out infinite;
   }
-  details.cheat summary{
-    cursor:pointer;
-    padding:13px 18px;
-    font-weight:600;
-    font-size:.92rem;
-    color:#bcd0ff;
-    list-style:none;
-    user-select:none;
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .logo-text span{
+    background:linear-gradient(90deg,#4f46e5,#a855f7,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
   }
-  details.cheat summary::-webkit-details-marker{display:none}
-  details.cheat summary::before{content:"📖  ";}
-  details.cheat[open] summary{border-bottom:1px solid var(--line)}
-  .table-wrap{overflow-x:auto;padding:12px 14px 16px}
-  table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:380px}
-  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
-  th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.4px}
-  td:first-child{color:#c4b5fd;font-weight:600}
-  td:nth-child(2){color:#7ef0c9;font-weight:600}
-  td:nth-child(3){color:#93c5fd}
-
-  /* ---------- LEVEL NAV ---------- */
-  .levels{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-    gap:10px;
-    margin-bottom:22px;
-  }
-  .level-btn{
-    display:flex;align-items:center;gap:9px;
-    background:rgba(255,255,255,.035);
-    border:1px solid var(--line);
-    color:var(--muted);
-    padding:12px 14px;
-    border-radius:13px;
-    font:inherit;font-size:.86rem;font-weight:600;
-    cursor:pointer;
-    transition:.22s;
-    text-align:left;
-  }
-  .level-btn:hover{background:rgba(108,140,255,.12);border-color:rgba(108,140,255,.45);color:#dbe4ff;transform:translateY(-2px)}
-  .level-btn .lv-num{
-    display:grid;place-items:center;
-    width:24px;height:24px;flex:0 0 24px;
-    border-radius:8px;
-    background:rgba(108,140,255,.18);
-    color:#9db4ff;
-    font-size:.8rem;
-  }
-  .level-btn.active{
-    background:linear-gradient(140deg,rgba(108,140,255,.28),rgba(167,139,250,.22));
-    border-color:rgba(140,160,255,.65);
-    color:#fff;
-    box-shadow:0 8px 24px -10px rgba(108,140,255,.8);
-  }
-  .level-btn.active .lv-num{background:rgba(255,255,255,.22);color:#fff}
-  .level-btn.done .lv-num{background:rgba(52,211,153,.25);color:#6ee7b7}
-  .lv-check{margin-left:auto;color:var(--ok);font-size:.9rem}
-
-  /* ---------- CARD ---------- */
-  .card{
-    background:linear-gradient(170deg, rgba(30,38,64,.92), rgba(19,25,45,.95));
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:26px 24px 24px;
-    box-shadow:0 24px 60px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
-    animation:fade .35s ease;
-  }
-  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-
-  .lv-head{margin-bottom:18px}
-  .lv-badge{
-    display:inline-block;
-    font-size:.7rem;font-weight:700;letter-spacing:.9px;text-transform:uppercase;
-    color:#9db4ff;background:rgba(108,140,255,.15);
-    border:1px solid rgba(108,140,255,.3);
-    padding:4px 10px;border-radius:99px;margin-bottom:8px;
-  }
-  .lv-head h2{margin:0 0 4px;font-size:1.28rem;letter-spacing:-.2px}
-  .lv-desc{margin:0;color:var(--muted);font-size:.88rem}
-
-  /* ---------- PROGRESS ---------- */
-  .progress-wrap{margin:18px 0 20px}
-  .progress-info{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:7px}
-  .score-pill{color:#6ee7b7;font-weight:700}
-  .progress-bar{height:7px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
-  .progress-fill{
-    height:100%;width:0;
-    background:linear-gradient(90deg,#6c8cff,#a78bfa 60%,#34d399);
-    border-radius:99px;
-    transition:width .4s cubic-bezier(.4,0,.2,1);
-  }
-
-  /* ---------- QUESTION ---------- */
-  .q-text{
-    font-size:1.18rem;
-    margin:0 0 20px;
-    line-height:1.9;
-  }
-  .blank{
-    display:inline-block;
-    min-width:64px;
-    padding:1px 14px;
-    margin:0 3px;
-    border-bottom:2px dashed var(--accent);
-    color:#a9beff;
-    font-weight:700;
-    text-align:center;
-    background:rgba(108,140,255,.10);
-    border-radius:6px 6px 0 0;
-  }
-
-  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:11px}
-  .option{
-    padding:14px 10px;
-    border-radius:13px;
-    background:var(--card2);
-    border:1.5px solid var(--line);
-    color:var(--text);
-    font:inherit;font-size:1.02rem;font-weight:600;
-    cursor:pointer;
-    transition:.18s;
-  }
-  .option:hover:not(:disabled){border-color:rgba(108,140,255,.75);background:rgba(108,140,255,.14);transform:translateY(-2px)}
-  .option:disabled{cursor:default}
-  .option.correct{background:rgba(52,211,153,.18);border-color:var(--ok);color:#a7f3d0}
-  .option.wrong{background:rgba(248,113,113,.18);border-color:var(--bad);color:#fecaca}
-  .option.dim{opacity:.38}
-
-  /* ---------- FEEDBACK ---------- */
-  .feedback{display:none;margin-top:18px;padding:14px 16px;border-radius:13px;font-size:.9rem}
-  .feedback.show{display:block;animation:fade .25s ease}
-  .feedback.ok{background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.35)}
-  .feedback.bad{background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.35)}
-  .fb-title{font-weight:700;margin-bottom:5px}
-  .feedback.ok .fb-title{color:#6ee7b7}
-  .feedback.bad .fb-title{color:#fca5a5}
-  .fb-text{color:#cfd9f0;line-height:1.65}
-  .fb-text b{color:#fff}
-  .fb-list{margin:9px 0 0;padding-left:18px;color:#cfd9f0;line-height:1.8}
-  .fb-list b.good{color:#6ee7b7}
-
-  /* ---------- STORY ---------- */
-  .story{
-    font-size:1.08rem;
-    line-height:2.5;
-    color:#dbe3f7;
-    background:rgba(255,255,255,.025);
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:18px 18px 20px;
-  }
-  .blank-select{
-    appearance:none;-webkit-appearance:none;
-    background:var(--card2);
-    color:#a9beff;
-    border:1.5px solid rgba(108,140,255,.45);
-    border-radius:9px;
-    padding:3px 26px 3px 10px;
-    font:inherit;font-size:.98rem;font-weight:700;
-    cursor:pointer;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236c8cff'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;
-    background-position:right 9px center;
-    transition:.18s;
-  }
-  .blank-select:hover:not(:disabled){border-color:var(--accent);background-color:rgba(108,140,255,.14)}
-  .blank-select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,140,255,.18)}
-  .blank-select.correct{border-color:var(--ok);color:#a7f3d0;background-color:rgba(52,211,153,.14)}
-  .blank-select.wrong{border-color:var(--bad);color:#fecaca;background-color:rgba(248,113,113,.14)}
-  option{background:#1a2036;color:#e8ecf8}
+  .logo-sub{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.2px}
+  .header-actions{margin-left:auto;display:flex;gap:10px}
 
   /* ---------- BUTTONS ---------- */
-  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-  .actions.center{justify-content:center}
   .btn{
-    padding:12px 24px;border-radius:12px;border:1.5px solid transparent;
-    font:inherit;font-size:.93rem;font-weight:700;cursor:pointer;transition:.2s;
+    border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:14px;
+    padding:11px 18px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;
+    transition:.18s ease;white-space:nowrap;
   }
-  .btn.primary{
-    background:linear-gradient(100deg,#6c8cff,#a78bfa);
-    color:#0b1020;
-    box-shadow:0 10px 26px -12px rgba(108,140,255,.95);
+  .btn-primary{
+    color:#fff;background:linear-gradient(135deg,#6366f1,#a855f7);
+    box-shadow:0 8px 20px -8px rgba(99,102,241,.9);
   }
-  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(140,160,255,1)}
-  .btn.primary:disabled{opacity:.6;cursor:wait;transform:none}
-  .btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
-  .btn.ghost:hover{border-color:rgba(108,140,255,.6);color:#dbe4ff}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 26px -10px rgba(99,102,241,.95)}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .btn-ghost:hover{transform:translateY(-2px);border-color:#c7d2fe}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none}
 
-  /* ---------- RESULT ---------- */
-  .result{text-align:center;padding:14px 0 6px}
-  .result-emoji{font-size:3.2rem;line-height:1;margin-bottom:10px}
-  .result h2{margin:0 0 14px;font-size:1.35rem}
-  .result-score{font-size:2.3rem;font-weight:800;letter-spacing:-1px;
-    background:linear-gradient(100deg,#8fb0ff,#c4a9ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .result-pct{font-size:.95rem;color:var(--ok);font-weight:700;margin-bottom:8px}
-  .result-msg{color:var(--muted);margin:0 auto;max-width:400px;font-size:.92rem}
+  /* ---------- LAYOUT ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start}
 
-  /* ---------- RESULTS / FORMSPREE ---------- */
-  .results-card{
-    margin-top:26px;
-    background:linear-gradient(170deg, rgba(30,38,64,.92), rgba(19,25,45,.95));
+  .panel{
+    background:rgba(255,255,255,.82);
+    backdrop-filter:blur(14px);
     border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:24px;
-    box-shadow:0 24px 60px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+    border-radius:var(--r);
+    padding:22px;
+    box-shadow:var(--shadow);
+    margin-bottom:20px;
+    animation:rise .45s cubic-bezier(.2,.8,.3,1) both;
   }
-  .results-card h2{margin:0 0 4px;font-size:1.15rem;letter-spacing:-.2px}
-  .results-sub{color:var(--muted);font-size:.85rem;margin:0 0 16px}
-  .summary-box{
-    background:rgba(255,255,255,.03);
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:14px 16px;
-    font-size:.88rem;
-    line-height:1.8;
-    white-space:pre-line;
-    color:#cfd9f0;
-    margin-bottom:18px;
-  }
-  .field-row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:12px;
-    margin-bottom:14px;
-  }
-  .field label{
-    display:block;
-    font-size:.8rem;
-    color:var(--muted);
-    margin-bottom:5px;
-    font-weight:600;
-  }
-  .field input{
-    width:100%;
-    padding:11px 13px;
-    border-radius:11px;
-    border:1.5px solid var(--line);
-    background:var(--card2);
-    color:var(--text);
-    font:inherit;
-    font-size:.95rem;
-    transition:.18s;
-  }
-  .field input:focus{
-    outline:none;
-    border-color:var(--accent);
-    box-shadow:0 0 0 3px rgba(108,140,255,.18);
-  }
-  .fs-success{
-    color:var(--ok);
-    font-size:.9rem;
-    margin-top:12px;
-    font-weight:600;
-  }
-  .fs-error{
-    color:var(--bad);
-    font-size:.9rem;
-    margin-top:12px;
-    font-weight:600;
-  }
-  .fs-success:empty, .fs-error:empty{display:none}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-  @media (max-width:520px){
-    .card{padding:20px 16px}
-    .q-text{font-size:1.06rem}
-    .story{font-size:1rem;line-height:2.3}
-    .field-row{grid-template-columns:1fr}
+  .panel-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .step-num{
+    width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+    font-size:13px;font-weight:800;color:#fff;flex-shrink:0;
+    background:linear-gradient(135deg,#6366f1,#a855f7);
+    box-shadow:0 6px 14px -6px rgba(99,102,241,.9);
+  }
+  .step-num.done{background:linear-gradient(135deg,#10b981,#059669)}
+  .panel-title{font-size:16px;font-weight:700;letter-spacing:-.2px}
+  .panel-hint{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+
+  /* ---------- SUBJECTS ---------- */
+  .grid-subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+  .pick{
+    --c:#6366f1;
+    font-family:inherit;cursor:pointer;text-align:left;
+    background:#fff;border:1.5px solid var(--line);border-radius:14px;
+    padding:12px 13px;display:flex;flex-direction:column;gap:6px;
+    transition:.18s ease;position:relative;overflow:hidden;
+  }
+  .pick:hover{transform:translateY(-3px);box-shadow:0 12px 22px -14px rgba(15,23,42,.5);border-color:color-mix(in srgb,var(--c) 45%,white)}
+  .pick.on{
+    background:color-mix(in srgb,var(--c) 10%,white);
+    border-color:var(--c);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent),0 12px 22px -14px var(--c);
+  }
+  .pick-ico{font-size:20px;line-height:1}
+  .pick-name{font-size:13px;font-weight:600;color:var(--ink)}
+
+  /* ---------- CHIPS ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    font-family:inherit;cursor:pointer;font-weight:600;font-size:13.5px;
+    background:#fff;border:1.5px solid var(--line);color:var(--ink);
+    border-radius:11px;padding:9px 16px;transition:.16s ease;
+  }
+  .chip:hover{border-color:#c7d2fe;transform:translateY(-2px)}
+  .chip.on{
+    background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;border-color:transparent;
+    box-shadow:0 10px 20px -12px rgba(99,102,241,1);
+  }
+
+  /* ---------- LESSON TYPES ---------- */
+  .grid-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .type-card{
+    font-family:inherit;cursor:pointer;text-align:left;background:#fff;
+    border:1.5px solid var(--line);border-radius:14px;padding:14px;
+    display:flex;gap:11px;align-items:flex-start;transition:.18s ease;
+  }
+  .type-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px -16px rgba(15,23,42,.55);border-color:#ddd6fe}
+  .type-card.on{
+    background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(236,72,153,.09));
+    border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.18);
+  }
+  .type-ico{font-size:20px;line-height:1.2}
+  .type-name{font-size:13.5px;font-weight:700;margin-bottom:2px}
+  .type-desc{font-size:11.5px;color:var(--muted);line-height:1.35}
+
+  /* ---------- ACTIVITY LIBRARY ---------- */
+  .lib-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .search{
+    flex:1;min-width:180px;position:relative;
+  }
+  .search input{
+    width:100%;font-family:inherit;font-size:13.5px;padding:10px 14px 10px 36px;
+    border-radius:11px;border:1.5px solid var(--line);background:#fff;outline:none;transition:.16s;
+  }
+  .search input:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.16)}
+  .search::before{content:'🔍';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.6}
+
+  .stage-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+  .stage-tab{
+    font-family:inherit;cursor:pointer;font-size:12.5px;font-weight:600;
+    padding:7px 13px;border-radius:9px;border:1.5px solid var(--line);background:#fff;color:var(--muted);
+    transition:.16s;
+  }
+  .stage-tab:hover{color:var(--ink);border-color:#ddd6fe}
+  .stage-tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .grid-activities{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px}
+  .act{
+    background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;
+    display:flex;flex-direction:column;gap:8px;transition:.18s ease;position:relative;
+    animation:rise .35s cubic-bezier(.2,.8,.3,1) both;
+  }
+  .act:hover{transform:translateY(-3px);box-shadow:0 16px 30px -20px rgba(15,23,42,.6);border-color:#ddd6fe}
+  .act-top{display:flex;align-items:center;gap:9px}
+  .act-emoji{font-size:19px;line-height:1}
+  .act-title{font-size:13.5px;font-weight:700;line-height:1.3;flex:1}
+  .act-desc{font-size:12px;color:var(--muted);line-height:1.45;flex:1}
+  .act-foot{display:flex;align-items:center;gap:8px;margin-top:2px}
+  .badge{
+    font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:7px;letter-spacing:.2px;
+    background:color-mix(in srgb,var(--sc) 13%,white);color:var(--sc);
+  }
+  .dur{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:auto}
+  .add-btn{
+    width:32px;height:32px;border-radius:10px;border:none;cursor:pointer;flex-shrink:0;
+    background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;font-size:17px;font-weight:700;
+    display:grid;place-items:center;transition:.16s;box-shadow:0 8px 16px -9px rgba(99,102,241,1);
+  }
+  .add-btn:hover{transform:scale(1.1) rotate(90deg)}
+  .add-btn:active{transform:scale(.95)}
+
+  .empty{
+    text-align:center;padding:44px 20px;color:var(--muted);
+  }
+  .empty-ico{font-size:40px;margin-bottom:12px;opacity:.7}
+  .empty-title{font-size:14.5px;font-weight:700;color:var(--ink);margin-bottom:5px}
+  .empty-text{font-size:12.5px;line-height:1.5}
+
+  /* ---------- PLAN ---------- */
+  .plan-panel{
+    position:sticky;top:24px;
+    background:rgba(255,255,255,.9);backdrop-filter:blur(16px);
+    border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:0 1px 2px rgba(15,23,42,.04), 0 24px 48px -30px rgba(15,23,42,.45);
+    display:flex;flex-direction:column;max-height:calc(100vh - 48px);
+    overflow:hidden;
+  }
+  .plan-head{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
+  .plan-head-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .plan-title{font-size:15.5px;font-weight:800;letter-spacing:-.2px}
+  .plan-count{
+    margin-left:auto;font-size:11.5px;font-weight:700;color:#4f46e5;
+    background:rgba(99,102,241,.11);padding:4px 10px;border-radius:8px;
+  }
+  .progress-wrap{margin-bottom:10px}
+  .progress-bar{height:7px;border-radius:99px;background:#eef0f7;overflow:hidden}
+  .progress-fill{
+    height:100%;border-radius:99px;width:0;
+    background:linear-gradient(90deg,#6366f1,#a855f7,#ec4899);
+    transition:width .35s cubic-bezier(.2,.8,.3,1);
+  }
+  .progress-fill.over{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+  .plan-stats{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .plan-stats b{color:var(--ink)}
+
+  .plan-list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .plan-list::-webkit-scrollbar{width:6px}
+  .plan-list::-webkit-scrollbar-thumb{background:#d7dbef;border-radius:99px}
+
+  .plan-item{
+    display:flex;gap:9px;align-items:center;background:#fff;
+    border:1.5px solid var(--line);border-left:3.5px solid var(--sc,#6366f1);
+    border-radius:11px;padding:9px 10px;animation:pop .3s cubic-bezier(.2,1.3,.4,1) both;
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.94) translateX(10px)}to{opacity:1;transform:none}}
+  .pi-emoji{font-size:16px;line-height:1}
+  .pi-body{flex:1;min-width:0}
+  .pi-title{font-size:12.5px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pi-meta{font-size:10.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .pi-actions{display:flex;gap:2px;align-items:center}
+  .icon-btn{
+    width:24px;height:24px;border:none;background:transparent;border-radius:7px;cursor:pointer;
+    color:var(--muted);font-size:12px;display:grid;place-items:center;transition:.14s;
+  }
+  .icon-btn:hover{background:#f1f3fa;color:var(--ink)}
+  .icon-btn.danger:hover{background:#fee2e2;color:#ef4444}
+  .dur-input{
+    width:38px;font-family:inherit;font-size:11px;font-weight:700;text-align:center;
+    border:1.5px solid var(--line);border-radius:7px;padding:3px 0;color:var(--ink);
+    outline:none;background:#fff;
+  }
+  .dur-input:focus{border-color:#a78bfa}
+  .dur-input::-webkit-outer-spin-button,.dur-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .dur-input{-moz-appearance:textfield}
+
+  .plan-foot{padding:14px;border-top:1px solid var(--line);display:flex;gap:9px}
+  .plan-foot .btn{flex:1;justify-content:center;font-size:13px;padding:11px 12px}
+
+  .plan-empty{padding:38px 20px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
+  .plan-empty div:first-child{font-size:34px;margin-bottom:10px;opacity:.6}
+
+  .toast{
+    position:fixed;bottom:26px;left:50%;transform:translate(-50%,80px);
+    background:var(--ink);color:#fff;font-size:13px;font-weight:600;
+    padding:12px 22px;border-radius:12px;box-shadow:0 20px 40px -16px rgba(15,23,42,.8);
+    opacity:0;transition:.32s cubic-bezier(.2,.9,.3,1);z-index:100;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media(max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .plan-panel{position:static;max-height:none}
+    .plan-list{max-height:420px}
+  }
+  @media(max-width:560px){
+    .app{padding:18px 14px 60px}
+    .panel{padding:17px}
+    .grid-subjects{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+    .grid-types{grid-template-columns:1fr}
+    .grid-activities{grid-template-columns:1fr}
+    .logo{font-size:18px}
   }
 </style>
 </head>
 <body>
 <div class="app">
+
   <header>
-    <h1>Object Pronouns Trainer</h1>
-    <p class="subtitle">Личные (объектные), личные (subject) и притяжательные прилагательные · 4 уровня</p>
+    <div class="logo">
+      <div class="logo-mark">🎓</div>
+      <div class="logo-text">
+        <div>Конструктор <span>урока</span></div>
+        <div class="logo-sub">Предмет → Класс → Тип → Активности</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="resetBtn">↻ Сбросить</button>
+    </div>
   </header>
 
-  <details class="cheat">
-    <summary>Таблица местоимений — шпаргалка</summary>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Личное (subject)</th><th>Объектное</th><th>Притяж. прилаг.</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>I</td><td>me</td><td>my</td></tr>
-          <tr><td>you</td><td>you</td><td>your</td></tr>
-          <tr><td>he</td><td>him</td><td>his</td></tr>
-          <tr><td>she</td><td>her</td><td>her</td></tr>
-          <tr><td>it</td><td>it</td><td>its</td></tr>
-          <tr><td>we</td><td>us</td><td>our</td></tr>
-          <tr><td>they</td><td>them</td><td>their</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </details>
+  <div class="layout">
+    <section class="left">
 
-  <nav class="levels" id="levels"></nav>
-  <main class="card" id="main"></main>
-
-  <!-- ===== ОТПРАВКА РЕЗУЛЬТАТОВ УЧИТЕЛЮ ===== -->
-  <section class="results-card" id="resultsCard">
-    <h2>📤 Отправить результаты учителю</h2>
-    <p class="results-sub">Введи имя и класс и нажми кнопку — учитель получит итоги через Formspree.</p>
-
-    <div class="summary-box" id="summaryBox">Пройди уровни, чтобы увидеть результаты.</div>
-
-    <form id="resultsForm" novalidate>
-      <div class="field-row">
-        <div class="field">
-          <label for="studentName">Имя</label>
-          <input type="text" id="studentName" name="name" placeholder="Иван Петров" required>
+      <!-- ШАГ 1 -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="step-num" id="step1">1</div>
+          <div class="panel-title">Выберите предмет</div>
+          <div class="panel-hint" id="hint1">10 предметов</div>
         </div>
-        <div class="field">
-          <label for="studentClass">Класс</label>
-          <input type="text" id="studentClass" name="class" placeholder="7А" required>
-        </div>
+        <div class="grid-subjects" id="subjects"></div>
       </div>
 
-      <button type="submit" class="btn primary" id="submitBtn">Отправить результаты</button>
-      <div id="fsSuccess" class="fs-success"></div>
-      <div id="fsError" class="fs-error"></div>
-    </form>
-  </section>
+      <!-- ШАГ 2 -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="step-num" id="step2">2</div>
+          <div class="panel-title">Класс</div>
+          <div class="panel-hint" id="hint2">1–11</div>
+        </div>
+        <div class="chips" id="grades"></div>
+      </div>
+
+      <!-- ШАГ 3 -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="step-num" id="step3">3</div>
+          <div class="panel-title">Тип урока</div>
+          <div class="panel-hint" id="hint3">выберите один</div>
+        </div>
+        <div class="grid-types" id="types"></div>
+      </div>
+
+      <!-- БИБЛИОТЕКА -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="step-num" id="step4">4</div>
+          <div class="panel-title">Библиотека активностей</div>
+          <div class="panel-hint" id="hint4">—</div>
+        </div>
+
+        <div class="lib-toolbar">
+          <div class="search"><input type="text" id="searchInput" placeholder="Поиск по названию..."></div>
+        </div>
+        <div class="stage-tabs" id="stageTabs"></div>
+        <div class="grid-activities" id="activities"></div>
+      </div>
+
+    </section>
+
+    <!-- ПЛАН -->
+    <aside>
+      <div class="plan-panel">
+        <div class="plan-head">
+          <div class="plan-head-top">
+            <div class="plan-title">📋 План урока</div>
+            <div class="plan-count" id="planCount">0 этапов</div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div class="plan-stats">
+            <span>Итого: <b id="totalMin">0</b> мин</span>
+            <span>Норма: <b>45</b> мин</span>
+          </div>
+        </div>
+
+        <div class="plan-list" id="planList"></div>
+
+        <div class="plan-foot">
+          <button class="btn btn-ghost" id="autoBtn">✨ Автоподбор</button>
+          <button class="btn btn-primary" id="copyBtn">⤓ Экспорт</button>
+        </div>
+      </div>
+    </aside>
+  </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-/* =========================================================
+/* ============================================================
    ДАННЫЕ
-   ========================================================= */
-const LEVELS = [
-  {
-    title: "Уровень 1",
-    subtitle: "Object pronouns",
-    desc: "Базовые объектные местоимения: me, you, him, her, it, us, them.",
-    type: "quiz",
-    questions: [
-      {
-        text: "I see Mary every day. → I see ___ every day.",
-        options: ["she", "her", "hers"],
-        answer: "her",
-        hint: "Mary — дополнение при глаголе see, значит нужно объектное местоимение her (не she)."
-      },
-      {
-        text: "Please help Tom and me. → Please help ___.",
-        options: ["we", "us", "our"],
-        answer: "us",
-        hint: "«Tom and me» = us. После глагола help ставим объектное местоимение."
-      },
-      {
-        text: "Do you like this song? → Do you like ___?",
-        options: ["it", "its", "them"],
-        answer: "it",
-        hint: "Неодушевлённый предмет в единственном числе → it."
-      },
-      {
-        text: "We invited John. → We invited ___.",
-        options: ["he", "him", "his"],
-        answer: "him",
-        hint: "John — мужчина, объектная форма от he → him."
-      },
-      {
-        text: "Give the book to the children. → Give the book to ___.",
-        options: ["they", "them", "their"],
-        answer: "them",
-        hint: "Множественное число (the children) → them. После предлога to — только объектная форма."
-      },
-      {
-        text: "My sister is talking to I. → My sister is talking to ___.",
-        options: ["I", "me", "my"],
-        answer: "me",
-        hint: "После предлога to личное местоимение I превращается в me."
-      },
-      {
-        text: "The teacher explained the rule to we. → ... to ___.",
-        options: ["us", "we", "our"],
-        answer: "us",
-        hint: "После предлога to: we → us."
-      },
-      {
-        text: "He bought flowers for his mother. → He bought flowers for ___.",
-        options: ["she", "her", "hers"],
-        answer: "her",
-        hint: "his mother — женщина; после предлога for ставим her."
-      }
-    ]
-  },
-
-  {
-    title: "Уровень 2",
-    subtitle: "Personal vs Possessive",
-    desc: "Учимся отличать объектные местоимения от притяжательных прилагательных.",
-    type: "quiz",
-    questions: [
-      {
-        text: "This is ___ book. (я)",
-        options: ["my", "me", "mine"],
-        answer: "my",
-        hint: "Перед существительным book стоит притяжательное прилагательное my."
-      },
-      {
-        text: "Look at ___ ! She is dancing. (она)",
-        options: ["she", "her", "hers"],
-        answer: "her",
-        hint: "После предлога at — объектное местоимение her."
-      },
-      {
-        text: "Give the pen to ___ , please. (они)",
-        options: ["they", "them", "their"],
-        answer: "them",
-        hint: "После предлога to — объектная форма them."
-      },
-      {
-        text: "___ house is very big. (они)",
-        options: ["Their", "Them", "They"],
-        answer: "Their",
-        hint: "Перед существительным house — притяжательное прилагательное Their."
-      },
-      {
-        text: "Can you see ___ ? (мы)",
-        options: ["we", "us", "our"],
-        answer: "us",
-        hint: "После глагола see — объектное местоимение us."
-      },
-      {
-        text: "___ is my best friend. (он)",
-        options: ["He", "Him", "His"],
-        answer: "He",
-        hint: "Это подлежащее предложения, поэтому личное местоимение He."
-      },
-      {
-        text: "He is washing ___ car. (он)",
-        options: ["him", "his", "he"],
-        answer: "his",
-        hint: "Перед существительным car — притяжательное прилагательное his."
-      },
-      {
-        text: "I met ___ sister yesterday. (она)",
-        options: ["her", "hers", "she"],
-        answer: "her",
-        hint: "Перед существительным sister — her (притяжательное прилагательное)."
-      }
-    ]
-  },
-
-  {
-    title: "Уровень 3",
-    subtitle: "Mixed practice",
-    desc: "Смешанные предложения: объектные, личные (subject) и притяжательные прилагательные.",
-    type: "quiz",
-    questions: [
-      {
-        text: "Please call ___ tomorrow. (я)",
-        options: ["I", "me", "my"],
-        answer: "me",
-        hint: "После глагола call — объектное местоимение me."
-      },
-      {
-        text: "She gave ___ the keys. (он)",
-        options: ["he", "him", "his"],
-        answer: "him",
-        hint: "После глагола gave нужно объектное местоимение him."
-      },
-      {
-        text: "___ are going to the park. (мы)",
-        options: ["We", "Us", "Our"],
-        answer: "We",
-        hint: "Это подлежащее, поэтому личное местоимение We."
-      },
-      {
-        text: "We need ___ help. (они)",
-        options: ["they", "them", "their"],
-        answer: "their",
-        hint: "Перед существительным help — притяжательное прилагательное their."
-      },
-      {
-        text: "The cat licked ___ paw. (оно)",
-        options: ["it's", "its", "it"],
-        answer: "its",
-        hint: "Принадлежность животному — its (без апострофа). it's = it is."
-      },
-      {
-        text: "Can you help ___ ? (мы)",
-        options: ["we", "us", "our"],
-        answer: "us",
-        hint: "После глагола help — объектное местоимение us."
-      },
-      {
-        text: "I don't know ___ name. (она)",
-        options: ["she", "her", "his"],
-        answer: "her",
-        hint: "Перед существительным name — притяжательное прилагательное her."
-      },
-      {
-        text: "Please don't touch ___ phone. (я)",
-        options: ["my", "mine", "me"],
-        answer: "my",
-        hint: "Перед существительным phone → my."
-      }
-    ]
-  },
-
-  {
-    title: "Уровень 4",
-    subtitle: "Story challenge",
-    desc: "Вставь подходящие местоимения в рассказ. Выбирай из выпадающих списков.",
-    type: "story",
-    story: [
-      { type: "text", value: "Anna is my best friend. I met " },
-      { type: "blank", options: ["she", "her", "hers"], answer: "her",
-        why: "после глагола met нужно объектное местоимение her" },
-      { type: "text", value: " at school, and we quickly became friends. " },
-      { type: "blank", options: ["She", "Her", "Hers"], answer: "She",
-        why: "это подлежащее предложения, поэтому личное местоимение She" },
-      { type: "text", value: " is very kind, and I really like " },
-      { type: "blank", options: ["she", "her", "hers"], answer: "her",
-        why: "после глагола like — объектное местоимение her" },
-      { type: "text", value: ". Yesterday she invited " },
-      { type: "blank", options: ["I", "me", "my"], answer: "me",
-        why: "после глагола invited — объектное местоимение me (не I)" },
-      { type: "text", value: " to her house. We played with " },
-      { type: "blank", options: ["she", "her", "hers"], answer: "her",
-        why: "перед существительным dog — притяжательное прилагательное her" },
-      { type: "text", value: " dog and it was really funny. Anna's brother joined " },
-      { type: "blank", options: ["we", "us", "our"], answer: "us",
-        why: "после глагола joined — объектное местоимение us" },
-      { type: "text", value: ". He showed " },
-      { type: "blank", options: ["we", "us", "our"], answer: "us",
-        why: "после глагола showed — объектное местоимение us" },
-      { type: "text", value: " his new bike, and " },
-      { type: "blank", options: ["we", "us", "our"], answer: "we",
-        why: "это подлежащее, поэтому личное местоимение we" },
-      { type: "text", value: " liked it very much." }
-    ]
-  }
+============================================================ */
+const SUBJECTS = [
+  {id:'math',  name:'Математика',   icon:'📐', color:'#6366f1'},
+  {id:'rus',   name:'Русский язык', icon:'📝', color:'#ec4899'},
+  {id:'lit',   name:'Литература',   icon:'📖', color:'#f59e0b'},
+  {id:'phys',  name:'Физика',       icon:'⚛️', color:'#06b6d4'},
+  {id:'chem',  name:'Химия',        icon:'🧪', color:'#10b981'},
+  {id:'bio',   name:'Биология',     icon:'🌿', color:'#84cc16'},
+  {id:'hist',  name:'История',      icon:'🏛️', color:'#a855f7'},
+  {id:'eng',   name:'Английский',   icon:'🌍', color:'#3b82f6'},
+  {id:'geo',   name:'География',    icon:'🗺️', color:'#14b8a6'},
+  {id:'inf',   name:'Информатика',  icon:'💻', color:'#8b5cf6'},
 ];
 
-/* =========================================================
+const LESSON_TYPES = [
+  {id:'intro',    name:'Изучение нового',  icon:'✨', desc:'Знакомство с новой темой'},
+  {id:'fix',      name:'Закрепление',      icon:'🔁', desc:'Отработка изученного'},
+  {id:'practice', name:'Практика',         icon:'🛠️', desc:'Применение знаний'},
+  {id:'control',  name:'Контроль',         icon:'📊', desc:'Проверка знаний'},
+  {id:'project',  name:'Проект',           icon:'🚀', desc:'Творческая работа'},
+  {id:'combined', name:'Комбинированный',  icon:'🔀', desc:'Всё понемногу'},
+];
+
+const STAGES = ['Оргмомент','Актуализация','Новый материал','Практика','Контроль','Рефлексия','Домашнее задание'];
+
+const STAGE_COLORS = {
+  'Оргмомент':'#64748b',
+  'Актуализация':'#f59e0b',
+  'Новый материал':'#6366f1',
+  'Практика':'#10b981',
+  'Контроль':'#ef4444',
+  'Рефлексия':'#8b5cf6',
+  'Домашнее задание':'#0ea5e9'
+};
+
+/* types: 'all' | массив; sub: 'all' | массив предметов */
+const ACTIVITIES = [
+  /* --- ОРГМОМЕНТ --- */
+  {id:'o1', t:'Приветствие и настрой', e:'👋', stage:'Оргмомент', dur:2, types:'all', sub:'all', min:1, max:11,
+   d:'Эмоциональный настрой, приветствие, проверка настроения.'},
+  {id:'o2', t:'Проверка готовности', e:'🎒', stage:'Оргмомент', dur:1, types:'all', sub:'all', min:1, max:11,
+   d:'Быстрая проверка учебных принадлежностей и рабочего места.'},
+
+  /* --- АКТУАЛИЗАЦИЯ --- */
+  {id:'a1', t:'Мозговой штурм', e:'🔥', stage:'Актуализация', dur:5, types:'all', sub:'all', min:1, max:11,
+   d:'Коллективный поиск идей и ассоциаций по теме урока.'},
+  {id:'a2', t:'«Верю — не верю»', e:'✅', stage:'Актуализация', dur:5, types:['intro','fix','control','combined'], sub:'all', min:1, max:11,
+   d:'Утверждения по теме: нужно согласиться или опровергнуть.'},
+  {id:'a3', t:'Ассоциативная карта', e:'🧠', stage:'Актуализация', dur:7, types:['intro','combined','project'], sub:'all', min:1, max:11,
+   d:'Схема ассоциаций вокруг ключевого понятия на доске.'},
+  {id:'a4', t:'Вопросы по цепочке', e:'🔗', stage:'Актуализация', dur:5, types:['fix','combined','control'], sub:'all', min:1, max:11,
+   d:'Ученики по очереди задают друг другу вопросы по пройденному.'},
+  {id:'a5', t:'Ребусы и загадки', e:'🎲', stage:'Актуализация', dur:5, types:['intro','combined'], sub:'all', min:1, max:6,
+   d:'Игровые задания на внимание и логику для младших классов.'},
+  {id:'a6', t:'Кроссворд по теме', e:'🧩', stage:'Актуализация', dur:8, types:['fix','control','combined'], sub:'all', min:3, max:11,
+   d:'Разгадывание кроссворда для повторения терминов.'},
+  {id:'a7', t:'Цифровой диктант', e:'🔢', stage:'Актуализация', dur:6, types:['fix','control'], sub:'all', min:1, max:11,
+   d:'Ответ «да/нет» кодируется цифрами 1 и 0.'},
+  {id:'a8', t:'Блиц-опрос', e:'💬', stage:'Актуализация', dur:4, types:'all', sub:'all', min:1, max:11,
+   d:'Быстрые короткие вопросы на скорость и знание фактов.'},
+
+  /* --- НОВЫЙ МАТЕРИАЛ --- */
+  {id:'n1', t:'Объяснение с презентацией', e:'📽️', stage:'Новый материал', dur:12, types:['intro','combined'], sub:'all', min:1, max:11,
+   d:'Изложение темы с наглядными слайдами и схемами.'},
+  {id:'n2', t:'Проблемная ситуация', e:'❓', stage:'Новый материал', dur:8, types:['intro','combined','project'], sub:'all', min:1, max:11,
+   d:'Создание затруднения, из которого рождается новая тема.'},
+  {id:'n3', t:'Работа с учебником', e:'📚', stage:'Новый материал', dur:10, types:['intro','fix','combined'], sub:'all', min:2, max:11,
+   d:'Самостоятельное чтение параграфа с вопросами к нему.'},
+  {id:'n4', t:'Кластер', e:'🕸️', stage:'Новый материал', dur:8, types:['intro','fix','combined','project'], sub:'all', min:3, max:11,
+   d:'Структурирование информации в виде схемы-грозди.'},
+  {id:'n5', t:'Инсерт (пометки)', e:'✏️', stage:'Новый материал', dur:10, types:['intro','combined'], sub:'all', min:5, max:11,
+   d:'Маркировка текста: знаю / новое / непонятно / спорно.'},
+  {id:'n6', t:'Видеофрагмент + вопросы', e:'🎬', stage:'Новый материал', dur:8, types:'all', sub:'all', min:1, max:11,
+   d:'Просмотр короткого видео и обсуждение по вопросам.'},
+  {id:'n7', t:'Лабораторный опыт', e:'⚗️', stage:'Новый материал', dur:15, types:['intro','practice','combined'], sub:['chem','phys','bio'], min:5, max:11,
+   d:'Практическая демонстрация явления с фиксацией результатов.'},
+  {id:'n8', t:'Работа с историческим источником', e:'📜', stage:'Новый материал', dur:12, types:['intro','combined','project'], sub:['hist','lit','rus'], min:5, max:11,
+   d:'Анализ документа, выделение главного и выводы.'},
+  {id:'n9', t:'Кейс-метод', e:'💼', stage:'Новый материал', dur:12, types:['intro','practice','project','combined'], sub:'all', min:5, max:11,
+   d:'Разбор реальной ситуации с поиском решения в группе.'},
+  {id:'n10', t:'Работа с картой', e:'🗺️', stage:'Новый материал', dur:10, types:['intro','fix','combined'], sub:['geo','hist'], min:5, max:11,
+   d:'Поиск объектов, анализ географического/исторического положения.'},
+  {id:'n11', t:'Демонстрация опыта', e:'🔬', stage:'Новый материал', dur:10, types:['intro','combined'], sub:['phys','chem','bio'], min:5, max:11,
+   d:'Учитель показывает опыт, ученики объясняют увиденное.'},
+  {id:'n12', t:'Аудирование', e:'🎧', stage:'Новый материал', dur:10, types:['intro','practice','combined'], sub:['eng','rus'], min:2, max:11,
+   d:'Прослушивание текста с последующими заданиями.'},
+
+  /* --- ПРАКТИКА --- */
+  {id:'p1',  t:'Работа в парах', e:'👥', stage:'Практика', dur:8, types:'all', sub:'all', min:1, max:11,
+   d:'Взаимопроверка и совместное выполнение упражнения.'},
+  {id:'p2',  t:'Групповой проект', e:'🧑‍🤝‍🧑', stage:'Практика', dur:15, types:['practice','project','combined'], sub:'all', min:3, max:11,
+   d:'Команды создают мини-продукт и защищают его.'},
+  {id:'p3',  t:'Решение задач у доски', e:'🖊️', stage:'Практика', dur:12, types:['fix','practice','combined'], sub:['math','phys','chem','inf'], min:5, max:11,
+   d:'Пошаговое решение с комментированием у доски.'},
+  {id:'p4',  t:'Диктант', e:'✍️', stage:'Практика', dur:10, types:['fix','practice','control'], sub:['rus','eng'], min:1, max:11,
+   d:'Текст под диктовку с грамматическим заданием.'},
+  {id:'p5',  t:'Сочинение-миниатюра', e:'🖋️', stage:'Практика', dur:12, types:['practice','project','combined'], sub:['rus','lit'], min:3, max:11,
+   d:'Короткое творческое письменное высказывание по теме.'},
+  {id:'p6',  t:'Онлайн-тест', e:'📱', stage:'Практика', dur:8, types:['fix','practice','control'], sub:'all', min:5, max:11,
+   d:'Прохождение теста на цифровой платформе с автопроверкой.'},
+  {id:'p7',  t:'Ролевая игра', e:'🎭', stage:'Практика', dur:12, types:['practice','project','combined'], sub:'all', min:1, max:11,
+   d:'Проигрывание ситуации с распределением ролей.'},
+  {id:'p8',  t:'Квест по станциям', e:'🏆', stage:'Практика', dur:15, types:['fix','practice','project','combined'], sub:'all', min:3, max:11,
+   d:'Команды проходят этапы с заданиями на время.'},
+  {id:'p9',  t:'Синквейн', e:'🖐️', stage:'Практика', dur:7, types:['fix','practice','combined'], sub:'all', min:3, max:11,
+   d:'Пятистрочная форма для обобщения понятия.'},
+  {id:'p10', t:'Перевод и обсуждение текста', e:'🌐', stage:'Практика', dur:10, types:['fix','practice','combined'], sub:['eng'], min:5, max:11,
+   d:'Перевод фрагмента с разбором лексики и грамматики.'},
+  {id:'p11', t:'Программирование в парах', e:'💻', stage:'Практика', dur:15, types:['practice','project','combined'], sub:['inf'], min:5, max:11,
+   d:'Парное программирование небольшой задачи за компьютером.'},
+  {id:'p12', t:'Пересказ по цепочке', e:'🗣️', stage:'Практика', dur:8, types:['fix','practice','combined'], sub:['lit','rus','eng'], min:1, max:11,
+   d:'Каждый продолжает рассказ с того места, где остановился предыдущий.'},
+  {id:'p13', t:'Мини-исследование', e:'🔎', stage:'Практика', dur:15, types:['practice','project'], sub:'all', min:5, max:11,
+   d:'Постановка гипотезы, сбор данных и формулировка вывода.'},
+
+  /* --- КОНТРОЛЬ --- */
+  {id:'k1', t:'Самостоятельная работа', e:'📄', stage:'Контроль', dur:15, types:['control','fix'], sub:'all', min:2, max:11,
+   d:'Индивидуальные задания по вариантам с последующей проверкой.'},
+  {id:'k2', t:'Тест с выбором ответа', e:'☑️', stage:'Контроль', dur:12, types:['control','combined'], sub:'all', min:1, max:11,
+   d:'Быстрая проверка знаний по теме с критериями оценивания.'},
+  {id:'k3', t:'Контрольный диктант', e:'🖊️', stage:'Контроль', dur:15, types:['control'], sub:['rus','eng'], min:2, max:11,
+   d:'Итоговый текст с орфографическими и пунктуационными заданиями.'},
+  {id:'k4', t:'Защита мини-проекта', e:'🎤', stage:'Контроль', dur:12, types:['control','project'], sub:'all', min:5, max:11,
+   d:'Презентация результата работы с ответами на вопросы.'},
+  {id:'k5', t:'Математический диктант', e:'🔢', stage:'Контроль', dur:8, types:['control','fix'], sub:['math','phys'], min:1, max:11,
+   d:'Быстрые вычисления под диктовку учителя.'},
+
+  /* --- РЕФЛЕКСИЯ --- */
+  {id:'r1', t:'Светофор', e:'🚦', stage:'Рефлексия', dur:3, types:'all', sub:'all', min:1, max:11,
+   d:'Красный / жёлтый / зелёный — оценка своего понимания темы.'},
+  {id:'r2', t:'Лестница успеха', e:'🪜', stage:'Рефлексия', dur:4, types:'all', sub:'all', min:1, max:11,
+   d:'Ученик отмечает ступеньку, на которой находится по теме.'},
+  {id:'r3', t:'Синквейн-рефлексия', e:'🖐️', stage:'Рефлексия', dur:5, types:['combined','fix','project'], sub:'all', min:3, max:11,
+   d:'Краткое обобщение изученного в пяти строках.'},
+  {id:'r4', t:'Облако тегов', e:'☁️', stage:'Рефлексия', dur:4, types:'all', sub:'all', min:1, max:11,
+   d:'Ученики называют ключевые слова урока на стикерах/в чате.'},
+  {id:'r5', t:'«Я узнал, я удивился»', e:'💭', stage:'Рефлексия', dur:4, types:'all', sub:'all', min:1, max:11,
+   d:'Два предложения: что нового узнал и что удивило.'},
+
+  /* --- ДОМАШНЕЕ ЗАДАНИЕ --- */
+  {id:'d1', t:'Дифференцированное ДЗ', e:'🏠', stage:'Домашнее задание', dur:3, types:'all', sub:'all', min:1, max:11,
+   d:'Задания трёх уровней сложности на выбор ученика.'},
+  {id:'d2', t:'Творческое ДЗ', e:'🎨', stage:'Домашнее задание', dur:4, types:['project','combined','fix'], sub:'all', min:1, max:11,
+   d:'Рисунок, комикс, поделка или мини-рассказ по теме.'},
+  {id:'d3', t:'ДЗ на онлайн-платформе', e:'💻', stage:'Домашнее задание', dur:3, types:'all', sub:'all', min:5, max:11,
+   d:'Интерактивные задания с автопроверкой на цифровом сервисе.'},
+  {id:'d4', t:'Проектное ДЗ', e:'🚀', stage:'Домашнее задание', dur:4, types:['project','practice'], sub:'all', min:5, max:11,
+   d:'Подготовка мини-проекта или исследования к следующему уроку.'},
+];
+
+/* ============================================================
    СОСТОЯНИЕ
-   ========================================================= */
-const state = { level: 0, qIndex: 0, correct: 0, answered: false };
-const progress = {};   // { levelIndex: { correct, total } }
+============================================================ */
+const state = {
+  subject:null,
+  grade:null,
+  lessonType:null,
+  stage:null,      // фильтр этапа в библиотеке
+  q:'',
+  plan:[],
+};
+let uid = 0;
 
-const mainEl = document.getElementById("main");
-const navEl  = document.getElementById("levels");
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 
-/* =========================================================
-   НАВИГАЦИЯ ПО УРОВНЯМ
-   ========================================================= */
-function renderNav() {
-  navEl.innerHTML = "";
-  LEVELS.forEach((lv, i) => {
-    const btn = document.createElement("button");
-    btn.className = "level-btn" +
-      (i === state.level ? " active" : "") +
-      (progress[i] ? " done" : "");
-    btn.innerHTML =
-      `<span class="lv-num">${i + 1}</span>` +
-      `<span class="lv-txt">${lv.subtitle}</span>` +
-      (progress[i] ? `<span class="lv-check">✓</span>` : "");
-    btn.addEventListener("click", () => openLevel(i));
-    navEl.appendChild(btn);
-  });
+/* ============================================================
+   РЕНДЕР: ПРЕДМЕТЫ / КЛАССЫ / ТИПЫ
+============================================================ */
+function renderSubjects(){
+  $('#subjects').innerHTML = SUBJECTS.map(s=>`
+    <button class="pick ${state.subject===s.id?'on':''}" data-subject="${s.id}" style="--c:${s.color}">
+      <span class="pick-ico">${s.icon}</span>
+      <span class="pick-name">${s.name}</span>
+    </button>`).join('');
+  $('#hint1').textContent = state.subject
+    ? SUBJECTS.find(s=>s.id===state.subject).name
+    : SUBJECTS.length + ' предметов';
+  $('#step1').classList.toggle('done', !!state.subject);
 }
 
-function openLevel(i) {
-  state.level = i;
-  state.qIndex = 0;
-  state.correct = 0;
-  state.answered = false;
-  renderNav();
-  if (LEVELS[i].type === "story") renderStory();
-  else renderQuestion();
+function renderGrades(){
+  $('#grades').innerHTML = Array.from({length:11},(_,i)=>i+1).map(g=>`
+    <button class="chip ${state.grade===g?'on':''}" data-grade="${g}">${g} класс</button>`).join('');
+  $('#hint2').textContent = state.grade ? state.grade + ' класс' : '1–11';
+  $('#step2').classList.toggle('done', !!state.grade);
 }
 
-/* =========================================================
-   ОБЩИЕ БЛОКИ
-   ========================================================= */
-function levelHeadHTML(lv) {
-  return `<div class="lv-head">
-      <div class="lv-badge">${lv.title}</div>
-      <h2>${lv.subtitle}</h2>
-      <p class="lv-desc">${lv.desc}</p>
-    </div>`;
+function renderTypes(){
+  $('#types').innerHTML = LESSON_TYPES.map(t=>`
+    <button class="type-card ${state.lessonType===t.id?'on':''}" data-type="${t.id}">
+      <span class="type-ico">${t.icon}</span>
+      <span>
+        <span class="type-name">${t.name}</span>
+        <span class="type-desc">${t.desc}</span>
+      </span>
+    </button>`).join('');
+  const cur = LESSON_TYPES.find(t=>t.id===state.lessonType);
+  $('#hint3').textContent = cur ? cur.name : 'выберите один';
+  $('#step3').classList.toggle('done', !!state.lessonType);
 }
 
-/* =========================================================
-   УРОВНИ 1–3: ВОПРОС С ВАРИАНТАМИ
-   ========================================================= */
-function renderQuestion() {
-  const lv = LEVELS[state.level];
-  const q = lv.questions[state.qIndex];
-  const total = lv.questions.length;
-  state.answered = false;
-
-  const pct = (state.qIndex / total) * 100;
-
-  mainEl.innerHTML = `
-    ${levelHeadHTML(lv)}
-    <div class="progress-wrap">
-      <div class="progress-info">
-        <span>Вопрос ${state.qIndex + 1} из ${total}</span>
-        <span class="score-pill">✓ ${state.correct}</span>
-      </div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-    </div>
-    <div class="question">
-      <p class="q-text">${q.text.replace("___", '<span class="blank">?</span>')}</p>
-      <div class="options">
-        ${q.options.map(o => `<button class="option" data-v="${o}">${o}</button>`).join("")}
-      </div>
-    </div>
-    <div class="feedback" id="feedback"></div>
-    <div class="actions" id="actions"></div>
-  `;
-
-  mainEl.querySelectorAll(".option").forEach(btn => {
-    btn.addEventListener("click", () => handleAnswer(btn, q, total));
-  });
+/* ============================================================
+   ФИЛЬТРАЦИЯ АКТИВНОСТЕЙ
+============================================================ */
+function typeOk(a){
+  return a.types === 'all' || a.types.includes(state.lessonType);
 }
-
-function handleAnswer(btn, q, total) {
-  if (state.answered) return;
-  state.answered = true;
-
-  const ok = btn.dataset.v === q.answer;
-  if (ok) state.correct++;
-
-  mainEl.querySelectorAll(".option").forEach(b => {
-    b.disabled = true;
-    if (b.dataset.v === q.answer) b.classList.add("correct");
-    else if (b === btn) b.classList.add("wrong");
-    else b.classList.add("dim");
-  });
-
-  const fill = mainEl.querySelector(".progress-fill");
-  if (fill) fill.style.width = ((state.qIndex + 1) / total) * 100 + "%";
-
-  const fb = document.getElementById("feedback");
-  fb.className = "feedback show " + (ok ? "ok" : "bad");
-  fb.innerHTML = `
-    <div class="fb-title">${ok ? "✅ Верно!" : "❌ Неверно"}</div>
-    <div class="fb-text">${
-      ok ? q.hint : `Правильный ответ: <b>${q.answer}</b>. ${q.hint}`
-    }</div>`;
-
-  const isLast = state.qIndex === total - 1;
-  const actions = document.getElementById("actions");
-  const next = document.createElement("button");
-  next.className = "btn primary";
-  next.textContent = isLast ? "Показать результат →" : "Далее →";
-  next.addEventListener("click", () => {
-    if (isLast) finishLevel();
-    else { state.qIndex++; renderQuestion(); }
-  });
-  actions.appendChild(next);
+function subOk(a){
+  return a.sub === 'all' || a.sub.includes(state.subject);
 }
-
-/* =========================================================
-   УРОВЕНЬ 4: РАССКАЗ С ПРОПУСКАМИ
-   ========================================================= */
-function renderStory() {
-  const lv = LEVELS[state.level];
-  state.answered = false;
-  state.correct = 0;
-
-  const blanksCount = lv.story.filter(s => s.type === "blank").length;
-
-  mainEl.innerHTML = `
-    ${levelHeadHTML(lv)}
-    <div class="progress-wrap">
-      <div class="progress-info">
-        <span>Заполни все пропуски</span>
-        <span class="score-pill" id="storyScore">0 / ${blanksCount}</span>
-      </div>
-      <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
-    </div>
-    <div class="story" id="story"></div>
-    <div class="feedback" id="feedback"></div>
-    <div class="actions" id="actions">
-      <button class="btn primary" id="checkStory">Проверить ответы</button>
-    </div>
-  `;
-
-  const storyEl = document.getElementById("story");
-  let idx = 0;
-
-  lv.story.forEach(seg => {
-    if (seg.type === "text") {
-      storyEl.appendChild(document.createTextNode(seg.value));
-    } else {
-      const sel = document.createElement("select");
-      sel.className = "blank-select";
-      sel.dataset.answer = seg.answer;
-      sel.dataset.idx = idx++;
-      sel.setAttribute("aria-label", "Выбери местоимение");
-      sel.innerHTML = `<option value="">—</option>` +
-        seg.options.map(o => `<option value="${o}">${o}</option>`).join("");
-      storyEl.appendChild(sel);
+function gradeOk(a){
+  return state.grade >= a.min && state.grade <= a.max;
+}
+function baseFiltered(){
+  return ACTIVITIES.filter(a => typeOk(a) && subOk(a) && gradeOk(a));
+}
+function filteredActivities(){
+  if(!state.subject || !state.grade || !state.lessonType) return [];
+  return baseFiltered().filter(a=>{
+    if(state.stage && a.stage !== state.stage) return false;
+    if(state.q){
+      const s = (a.t + ' ' + a.d).toLowerCase();
+      if(!s.includes(state.q.toLowerCase())) return false;
     }
+    return true;
   });
-
-  document.getElementById("checkStory").addEventListener("click", checkStory);
 }
 
-function checkStory() {
-  if (state.answered) return;
+/* ============================================================
+   РЕНДЕР: БИБЛИОТЕКА
+============================================================ */
+function renderStageTabs(){
+  const tabs = [['', 'Все этапы'], ...STAGES.map(s=>[s,s])];
+  $('#stageTabs').innerHTML = tabs.map(([v,label])=>`
+    <button class="stage-tab ${state.stage===v||(!state.stage&&v==='')?'on':''}" data-stage="${v}">${label}</button>
+  `).join('');
+}
 
-  const lv = LEVELS[state.level];
-  const blankSegs = lv.story.filter(s => s.type === "blank");
-  const sels = Array.from(document.querySelectorAll(".blank-select"));
+function renderActivities(){
+  const box = $('#activities');
+  const ready = state.subject && state.grade && state.lessonType;
 
-  if (sels.some(s => !s.value)) {
-    const fb = document.getElementById("feedback");
-    fb.className = "feedback show bad";
-    fb.innerHTML = `<div class="fb-text">Пожалуйста, заполни все пропуски 🙂</div>`;
+  if(!ready){
+    const missing = [];
+    if(!state.subject) missing.push('предмет');
+    if(!state.grade) missing.push('класс');
+    if(!state.lessonType) missing.push('тип урока');
+    box.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <div class="empty-ico">🧭</div>
+        <div class="empty-title">Осталось выбрать: ${missing.join(', ')}</div>
+        <div class="empty-text">Как только все шаги пройдены — здесь появятся подходящие активности.</div>
+      </div>`;
+    $('#hint4').textContent = '—';
     return;
   }
 
-  state.answered = true;
-  let correct = 0;
-  const wrong = [];
+  const list = filteredActivities();
+  $('#hint4').textContent = list.length + ' доступно';
 
-  sels.forEach((s, i) => {
-    s.disabled = true;
-    if (s.value === s.dataset.answer) {
-      s.classList.add("correct");
-      correct++;
-    } else {
-      s.classList.add("wrong");
-      wrong.push({ got: s.value, ans: s.dataset.answer, why: blankSegs[i].why });
-    }
-  });
-
-  state.correct = correct;
-
-  const fill = mainEl.querySelector(".progress-fill");
-  if (fill) fill.style.width = "100%";
-  const scorePill = document.getElementById("storyScore");
-  if (scorePill) scorePill.textContent = `${correct} / ${sels.length}`;
-
-  const fb = document.getElementById("feedback");
-  fb.className = "feedback show " + (wrong.length === 0 ? "ok" : "bad");
-
-  let html = `<div class="fb-title">${
-    wrong.length === 0
-      ? "🎉 Отлично! Все местоимения на месте."
-      : `Правильно ${correct} из ${sels.length}`
-  }</div>`;
-
-  if (wrong.length) {
-    html += `<ul class="fb-list">` + wrong.map(w =>
-      `<li><b>${w.got}</b> → <b class="good">${w.ans}</b> — ${w.why}</li>`
-    ).join("") + `</ul>`;
-  }
-  fb.innerHTML = html;
-
-  const actions = document.getElementById("actions");
-  actions.innerHTML = "";
-  const btn = document.createElement("button");
-  btn.className = "btn primary";
-  btn.textContent = "Показать результат →";
-  btn.addEventListener("click", finishLevel);
-  actions.appendChild(btn);
-}
-
-/* =========================================================
-   ИТОГИ УРОВНЯ
-   ========================================================= */
-function finishLevel() {
-  const lv = LEVELS[state.level];
-  const total = lv.type === "story"
-    ? lv.story.filter(s => s.type === "blank").length
-    : lv.questions.length;
-
-  progress[state.level] = { correct: state.correct, total };
-  renderNav();
-  updateSummaryBox();
-  renderResult();
-}
-
-function renderResult() {
-  const lv = LEVELS[state.level];
-  const p = progress[state.level];
-  const pct = Math.round((p.correct / p.total) * 100);
-
-  let emoji = "💪", msg = "Есть над чем поработать — вернись к шпаргалке и попробуй снова.";
-  if (pct >= 90)      { emoji = "🏆"; msg = "Блестяще! Ты отлично чувствуешь разницу между местоимениями."; }
-  else if (pct >= 70) { emoji = "🎉"; msg = "Хороший результат! Ещё немного практики — и будет идеально."; }
-  else if (pct >= 50) { emoji = "👍"; msg = "Неплохо, но стоит повторить правило и пройти уровень ещё раз."; }
-
-  const hasNext = state.level < LEVELS.length - 1;
-
-  mainEl.innerHTML = `
-    <div class="result">
-      <div class="result-emoji">${emoji}</div>
-      <h2>${lv.title} · ${lv.subtitle}</h2>
-      <div class="result-score">${p.correct} / ${p.total}</div>
-      <div class="result-pct">${pct}%</div>
-      <p class="result-msg">${msg}</p>
-      <div class="actions center" id="resultActions"></div>
-    </div>
-  `;
-
-  const actions = document.getElementById("resultActions");
-
-  const again = document.createElement("button");
-  again.className = "btn ghost";
-  again.textContent = "↻ Пройти заново";
-  again.addEventListener("click", () => openLevel(state.level));
-  actions.appendChild(again);
-
-  if (hasNext) {
-    const next = document.createElement("button");
-    next.className = "btn primary";
-    next.textContent = "Следующий уровень →";
-    next.addEventListener("click", () => openLevel(state.level + 1));
-    actions.appendChild(next);
-  } else {
-    const restart = document.createElement("button");
-    restart.className = "btn primary";
-    restart.textContent = "Начать с первого уровня";
-    restart.addEventListener("click", () => {
-      Object.keys(progress).forEach(k => delete progress[k]);
-      updateSummaryBox();
-      openLevel(0);
-    });
-    actions.appendChild(restart);
-  }
-}
-
-/* =========================================================
-   ПРЕВЬЮ РЕЗУЛЬТАТОВ
-   ========================================================= */
-function buildSummary() {
-  const lines = [];
-  let totalCorrect = 0, totalQuestions = 0;
-
-  LEVELS.forEach((lv, i) => {
-    const total = lv.type === "story"
-      ? lv.story.filter(s => s.type === "blank").length
-      : lv.questions.length;
-    const p = progress[i];
-
-    if (p) {
-      lines.push(`Уровень ${i + 1} (${lv.subtitle}): ${p.correct}/${p.total}`);
-      totalCorrect += p.correct;
-    } else {
-      lines.push(`Уровень ${i + 1} (${lv.subtitle}): не пройден`);
-    }
-    totalQuestions += total;
-  });
-
-  lines.push(`Итого: ${totalCorrect}/${totalQuestions}`);
-  return lines.join("\n");
-}
-
-function updateSummaryBox() {
-  const box = document.getElementById("summaryBox");
-  if (!box) return;
-  box.textContent = Object.keys(progress).length
-    ? buildSummary()
-    : "Пройди уровни, чтобы увидеть результаты.";
-}
-
-/* =========================================================
-   ОТПРАВКА РЕЗУЛЬТАТОВ В FORMSPREE
-   ========================================================= */
-const FORM_ENDPOINT = "https://formspree.io/f/xbgoedbr";
-
-document.getElementById("resultsForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const form = e.target;
-  const nameEl = document.getElementById("studentName");
-  const classEl = document.getElementById("studentClass");
-  const btn = document.getElementById("submitBtn");
-  const successEl = document.getElementById("fsSuccess");
-  const errorEl = document.getElementById("fsError");
-
-  successEl.textContent = "";
-  errorEl.textContent = "";
-
-  const name = nameEl.value.trim();
-  const className = classEl.value.trim();
-
-  if (!name || !className) {
-    errorEl.textContent = "Пожалуйста, заполни имя и класс.";
+  if(!list.length){
+    box.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <div class="empty-ico">🔍</div>
+        <div class="empty-title">Ничего не нашлось</div>
+        <div class="empty-text">Попробуйте сбросить фильтр этапа или изменить поисковый запрос.</div>
+      </div>`;
     return;
   }
 
-  const payload = {
-    name: name,
-    class: className,
-    results: buildSummary(),
-    _subject: `Результаты тренажёра: ${name}, ${className}`
+  box.innerHTML = list.map((a,i)=>`
+    <div class="act" style="--sc:${STAGE_COLORS[a.stage]};animation-delay:${Math.min(i*25,300)}ms">
+      <div class="act-top">
+        <span class="act-emoji">${a.e}</span>
+        <span class="act-title">${a.t}</span>
+        <button class="add-btn" data-add="${a.id}" title="Добавить в план">+</button>
+      </div>
+      <div class="act-desc">${a.d}</div>
+      <div class="act-foot">
+        <span class="badge">${a.stage}</span>
+        <span class="dur">⏱ ${a.dur} мин</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   ПЛАН УРОКА
+============================================================ */
+function addToPlan(actId, dur){
+  const a = ACTIVITIES.find(x=>x.id===actId);
+  if(!a) return;
+  state.plan.push({ uid: ++uid, id: actId, dur: dur ?? a.dur });
+  renderPlan();
+}
+function planTotal(){
+  return state.plan.reduce((s,p)=>s+p.dur,0);
+}
+
+function renderPlan(){
+  const list = $('#planList');
+  const total = planTotal();
+  const count = state.plan.length;
+
+  $('#planCount').textContent = count + ' ' + plural(count,'этап','этапа','этапов');
+  $('#totalMin').textContent = total;
+
+  const pct = Math.min(100, (total/45)*100);
+  const fill = $('#progressFill');
+  fill.style.width = pct + '%';
+  fill.classList.toggle('over', total > 45);
+
+  if(!count){
+    list.innerHTML = `
+      <div class="plan-empty">
+        <div>📝</div>
+        <div>План пока пуст.<br>Добавляйте активности кнопкой <b>+</b> или нажмите «Автоподбор».</div>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = state.plan.map((p,idx)=>{
+    const a = ACTIVITIES.find(x=>x.id===p.id);
+    return `
+      <div class="plan-item" style="--sc:${STAGE_COLORS[a.stage]}">
+        <span class="pi-emoji">${a.e}</span>
+        <div class="pi-body">
+          <div class="pi-title" title="${a.t}">${a.t}</div>
+          <div class="pi-meta">${a.stage}</div>
+        </div>
+        <div class="pi-actions">
+          <input class="dur-input" type="number" min="1" max="90" value="${p.dur}" data-uid="${p.uid}">
+          <button class="icon-btn" data-act="up" data-idx="${idx}" title="Выше" ${idx===0?'disabled style="opacity:.3"':''}>▲</button>
+          <button class="icon-btn" data-act="down" data-idx="${idx}" title="Ниже" ${idx===count-1?'disabled style="opacity:.3"':''}>▼</button>
+          <button class="icon-btn danger" data-act="del" data-idx="${idx}" title="Удалить">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function plural(n, one, few, many){
+  const m10 = n % 10, m100 = n % 100;
+  if(m10 === 1 && m100 !== 11) return one;
+  if(m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+
+/* ============================================================
+   АВТОПОДБОР
+============================================================ */
+function autoFill(){
+  if(!state.subject || !state.grade || !state.lessonType){
+    toast('Сначала выберите предмет, класс и тип урока');
+    return;
+  }
+  const pool = baseFiltered();
+  const order = ['Оргмомент','Актуализация','Новый материал','Практика','Рефлексия','Домашнее задание'];
+  const targets = {
+    'Оргмомент': 1,
+    'Актуализация': 1,
+    'Новый материал': 1,
+    'Практика': state.lessonType === 'control' ? 1 : 2,
+    'Контроль': state.lessonType === 'control' ? 2 : 0,
+    'Рефлексия': 1,
+    'Домашнее задание': 1
   };
 
-  btn.disabled = true;
-  btn.textContent = "Отправка…";
-
-  try {
-    const res = await fetch(FORM_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (res.ok) {
-      successEl.textContent = "✅ Результаты отправлены учителю!";
-      form.reset();
-    } else {
-      const data = await res.json().catch(() => ({}));
-      const msg = data.errors?.map(err => err.message).join(", ") || "Попробуй ещё раз.";
-      errorEl.textContent = "❌ Ошибка отправки: " + msg;
+  const picked = [];
+  const usedStages = {};
+  const take = (stage) => {
+    const options = pool.filter(a=>a.stage===stage);
+    if(!options.length) return;
+    usedStages[stage] = (usedStages[stage]||0);
+    const a = options[Math.floor(Math.random()*options.length)];
+    if(picked.some(p=>p.id===a.id)) {
+      const alt = options.find(o=>!picked.some(p=>p.id===o.id));
+      if(alt) picked.push(alt);
+      return;
     }
-  } catch (err) {
-    errorEl.textContent = "❌ Не удалось отправить. Проверь интернет-соединение.";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Отправить результаты";
+    picked.push(a);
+  };
+
+  order.forEach(stage=>{
+    const n = targets[stage] || 0;
+    for(let i=0;i<n;i++) take(stage);
+  });
+
+  // добираем практику до нормы 45 минут
+  let total = picked.reduce((s,a)=>s+a.dur,0);
+  const practicePool = pool.filter(a=>a.stage==='Практика' && !picked.some(p=>p.id===a.id));
+  let guard = 0;
+  while(total < 38 && practicePool.length && guard < 10){
+    const a = practicePool.splice(Math.floor(Math.random()*practicePool.length),1)[0];
+    picked.push(a);
+    total += a.dur;
+    guard++;
   }
+
+  // сортируем по этапам
+  picked.sort((x,y)=>STAGES.indexOf(x.stage)-STAGES.indexOf(y.stage));
+
+  state.plan = picked.map(a=>({uid: ++uid, id: a.id, dur: a.dur}));
+  renderPlan();
+  toast('План собран автоматически ✨');
+}
+
+/* ============================================================
+   ЭКСПОРТ
+============================================================ */
+function exportPlan(){
+  if(!state.plan.length){ toast('План пуст — нечего экспортировать'); return; }
+
+  const subj = SUBJECTS.find(s=>s.id===state.subject);
+  const type = LESSON_TYPES.find(t=>t.id===state.lessonType);
+
+  let text = 'ПЛАН УРОКА\n';
+  text += `${subj ? subj.icon+' '+subj.name : '—'} · ${state.grade} класс · ${type ? type.name : '—'}\n`;
+  text += '─'.repeat(40) + '\n\n';
+
+  state.plan.forEach((p,i)=>{
+    const a = ACTIVITIES.find(x=>x.id===p.id);
+    text += `${i+1}. ${a.t} [${a.stage}] — ${p.dur} мин\n`;
+  });
+
+  text += '\n' + '─'.repeat(40) + '\n';
+  text += `Итого: ${planTotal()} мин\n`;
+
+  navigator.clipboard.writeText(text)
+    .then(()=>toast('План скопирован в буфер обмена ✓'))
+    .catch(()=>{
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      toast('План скопирован ✓');
+    });
+}
+
+/* ============================================================
+   TOAST
+============================================================ */
+let toastTimer;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ============================================================
+   СОБЫТИЯ
+============================================================ */
+$('#subjects').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-subject]');
+  if(!btn) return;
+  const id = btn.dataset.subject;
+  state.subject = state.subject === id ? null : id;
+  renderSubjects();
+  renderActivities();
 });
 
-/* =========================================================
-   СТАРТ
-   ========================================================= */
-renderNav();
-updateSummaryBox();
-openLevel(0);
+$('#grades').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-grade]');
+  if(!btn) return;
+  const g = +btn.dataset.grade;
+  state.grade = state.grade === g ? null : g;
+  renderGrades();
+  renderActivities();
+});
+
+$('#types').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-type]');
+  if(!btn) return;
+  const id = btn.dataset.type;
+  state.lessonType = state.lessonType === id ? null : id;
+  renderTypes();
+  renderActivities();
+});
+
+$('#stageTabs').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-stage]');
+  if(!btn) return;
+  state.stage = btn.dataset.stage || null;
+  renderStageTabs();
+  renderActivities();
+});
+
+$('#searchInput').addEventListener('input', e=>{
+  state.q = e.target.value.trim();
+  renderActivities();
+});
+
+$('#activities').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-add]');
+  if(!btn) return;
+  addToPlan(btn.dataset.add);
+  toast('Добавлено в план ✓');
+});
+
+$('#planList').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-act]');
+  if(!btn) return;
+  const idx = +btn.dataset.idx;
+  const action = btn.dataset.act;
+
+  if(action === 'del'){
+    state.plan.splice(idx,1);
+  } else if(action === 'up' && idx > 0){
+    [state.plan[idx-1], state.plan[idx]] = [state.plan[idx], state.plan[idx-1]];
+  } else if(action === 'down' && idx < state.plan.length-1){
+    [state.plan[idx+1], state.plan[idx]] = [state.plan[idx], state.plan[idx+1]];
+  }
+  renderPlan();
+});
+
+$('#planList').addEventListener('change', e=>{
+  const input = e.target.closest('.dur-input');
+  if(!input) return;
+  let v = parseInt(input.value, 10);
+  if(isNaN(v) || v < 1) v = 1;
+  if(v > 90) v = 90;
+  const item = state.plan.find(p=>p.uid === +input.dataset.uid);
+  if(item){ item.dur = v; }
+  renderPlan();
+});
+
+$('#autoBtn').addEventListener('click', autoFill);
+$('#copyBtn').addEventListener('click', exportPlan);
+
+$('#resetBtn').addEventListener('click', ()=>{
+  state.subject = null;
+  state.grade = null;
+  state.lessonType = null;
+  state.stage = null;
+  state.q = '';
+  state.plan = [];
+  $('#searchInput').value = '';
+  renderAll();
+  toast('Всё сброшено');
+});
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+============================================================ */
+function renderAll(){
+  renderSubjects();
+  renderGrades();
+  renderTypes();
+  renderStageTabs();
+  renderActivities();
+  renderPlan();
+}
+renderAll();
 </script>
 </body>
 </html>
